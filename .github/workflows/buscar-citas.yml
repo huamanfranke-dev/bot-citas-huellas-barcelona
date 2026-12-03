@@ -1,0 +1,47 @@
+name: Buscador de citas TIE Barcelona
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "*/30 * * * *"
+
+jobs:
+  comprobar:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Aviso de comprobación
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.CHAT_ID }}
+        run: |
+          python - <<'PY'
+          import os
+          import json
+          import urllib.request
+
+          token = os.environ["BOT_TOKEN"]
+          chat = os.environ["CHAT_ID"]
+
+          url = f"https://api.telegram.org/bot{token}/sendMessage"
+
+          mensaje = (
+              "🔎 Comprobación programada del bot TIE Barcelona.\n"
+              "Todavía no se ha verificado ninguna cita disponible.\n"
+              "Consulta la página oficial para comprobar disponibilidad."
+          )
+
+          data = json.dumps({
+              "chat_id": chat,
+              "text": mensaje
+          }).encode()
+
+          req = urllib.request.Request(
+              url,
+              data=data,
+              headers={"Content-Type": "application/json"}
+          )
+
+          with urllib.request.urlopen(req) as response:
+              print(response.read().decode())
+          PY
